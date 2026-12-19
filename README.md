@@ -123,13 +123,13 @@ POST returns the created product.
 
 GET returns the product collection.
 
-![List products](src/main/resources/screenshots/get-all.png)
+![List products](src/main/resources/screenshots/Get.png)
 
 ### Find by ID
 
 GET retrieves the selected product.
 
-![Find by ID](src/main/resources/screenshots/get-by-id.png)
+![Find by ID](src/main/resources/screenshots/getId.png)
 
 ### Update a product
 
@@ -141,7 +141,7 @@ PUT changes the product name.
 
 GET displays the updated product.
 
-![Read the updated product](src/main/resources/screenshots/get-updated.png)
+![Read the updated product](src/main/resources/screenshots/getResult.png)
 
 ### Delete a product
 
@@ -153,13 +153,13 @@ DELETE returns 204 No Content.
 
 GET returns 404 for a missing ID.
 
-![Missing product](src/main/resources/screenshots/not-found.png)
+![Missing product](src/main/resources/screenshots/getdelete.png)
 
 ### H2 Console
 
 The products table is displayed after running the SQL query.
 
-![H2 Console](src/main/resources/screenshots/h2-products.png)
+![H2 Console](src/main/resources/screenshots/console.png)
 
 ## Learning Outcomes
 
