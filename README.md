@@ -1,67 +1,170 @@
-# Exercise 16 — Task 2: First REST API Application with Spring Boot
+# First REST API
 
-## Overview
-In **Task 2**, I built a backend-only REST API application (**FirstRestApiSpring**) using **Spring Boot** in IntelliJ IDEA, implementing CRUD operations, centralized exception handling, OpenAPI/Swagger documentation, and an in-memory **H2** database with **Spring Data JPA** and **Hibernate**.
+## About the Project
 
----
+An educational REST API for managing products. It supports creating, reading, updating and deleting products through HTTP endpoints. Spring Data JPA stores products in an H2 in-memory database, and Swagger UI provides an interface for exploring the API.
 
-## Project Structure & Architecture
-The application follows a layered package structure centered around the `product` domain and a `shared` package for common response models:
+## Technologies Used
 
-* `product.api` — REST controller (`ProductController`) handling HTTP requests and responses
-* `product.api.request` — incoming request DTOs (`ProductRequest`, `UpdateProductRequest`)
-* `product.api.response` — outgoing response DTOs (`ProductResponse`)
-* `product.domain` — domain entity (`Product`)
-* `product.service` — business logic layer (`ProductService`)
-* `product.repository` — data access layer (`ProductRepository`, initially backed by a `HashMap` and later migrated to `JpaRepository`)
-* `product.support` — mapping utility (`ProductMapper`)
-* `product.support.exception` — custom exceptions (`ProductNotFoundException`), exception supplier (`ProductExceptionSupplier`), and global handler (`ProductExceptionAdvisor`)
-* `shared.api.response` — shared error response wrapper (`ErrorMessageResponse`)
+- Java 21
+- Spring Boot 4.2.0 (declared in `pom.xml`)
+- Spring Web MVC
+- Spring Data JPA and Hibernate
+- H2 Database
+- springdoc-openapi 3.2.1
+- Maven
 
----
+## Features
 
-## Implemented Features (Tasks 2.A – 2.H)
+- Create, list, find, update and delete products.
+- Generate product IDs through JPA.
+- Separate controller, service, repository and mapping responsibilities.
+- Return a JSON error message when a product is not found.
+- Explore endpoints in Swagger UI and inspect data using H2 Console.
 
-### 2.A — Project Setup, Stereotypes & `POST` Endpoint
-* Generated the project via **Spring Initializr** in IntelliJ IDEA with **Spring Web**, **H2 Database**, **Spring Data JPA**, and **Spring Boot DevTools**.
-* Used Spring stereotype and web annotations (`@RestController`, `@Service`, `@Repository`, `@Component`, `@RequestMapping`, `@PostMapping`, `@RequestBody`, `ResponseEntity`).
-* Implemented `POST /api/v1/products` to create a product and return HTTP **`201 Created`** along with `ProductResponse`.
-* Tested request creation and JSON responses in Postman.
+## Project Structure
 
-### 2.B — Swagger UI & OpenAPI Documentation
-* Added `springdoc-openapi-starter-webmvc-ui` (`2.0.0`) to `pom.xml`.
-* Configured API metadata via `@OpenAPIDefinition` on `FirstRestApiSpringApplication`.
-* Verified interactive documentation at `http://localhost:8080/swagger-ui/index.html` and raw OpenAPI JSON at `http://localhost:8080/v3/api-docs`.
+The Maven project is in the repository root.
 
-### 2.C — `GET` by ID Endpoint
-* Added `GET /api/v1/products/{id}` using `@GetMapping("/{id}")` and `@PathVariable Long id`.
-* Returned `ProductResponse` with HTTP **`200 OK`** when found, or threw an exception via `Optional` when missing.
-* Tested the endpoint via Postman, Swagger UI, and browser.
+```text
+src/main/java/pl/edu/vistula/first_rest_api_spring/
+├── FirstRestApiSpringApplication.java
+├── product/
+│   ├── api/
+│   ├── domain/
+│   ├── repository/
+│   ├── service/
+│   └── support/
+└── shared/
+src/main/resources/application.properties
+src/test/
+pom.xml
+```
 
-### 2.D — Exception Handling
-* Created `ProductNotFoundException` (extending `RuntimeException`) with a formatted error message (`String.format("Product with %d not found", id)`).
-* Added `ProductExceptionSupplier` returning a `Supplier<ProductNotFoundException>`.
-* Added `ErrorMessageResponse` in `shared.api.response`.
-* Implemented `ProductExceptionAdvisor` annotated with `@ControllerAdvice` and `@ExceptionHandler(ProductNotFoundException.class)` to log the error and return HTTP **`404 Not Found`** (`@ResponseStatus(HttpStatus.NOT_FOUND)`) with `ErrorMessageResponse` instead of an unhandled `500 Internal Server Error`.
+## How to Run
 
-### 2.E — `PUT` Update Endpoint
-* Added `PUT /api/v1/products/{id}` in `ProductController` with `UpdateProductRequest`.
-* Added `toProduct(Product, UpdateProductRequest)` in `ProductMapper` and `update(...)` in `ProductService`.
-* Updated repository logic to handle updating existing entities vs. creating new ones, and verified both successful updates and `404` handling for non-existent IDs.
+Install JDK 21 and Maven. From the repository root, run
 
-### 2.F — `GET` All & `DELETE` Endpoints
-* Added `GET /api/v1/products` (`findAll()`) returning all products as a list with HTTP **`200 OK`** (or an empty list when no records exist).
-* Added `DELETE /api/v1/products/{id}` (`delete()`) removing a product by ID (or throwing `ProductNotFoundException` if not found) and returning HTTP **`204 No Content`**.
+```bash
+mvn spring-boot:run
+```
 
-### 2.G — H2 Database & Spring Data JPA
-* Configured `application.properties` with:
-  * `spring.h2.console.enabled=true`
-  * `spring.h2.console.path=/console/`
-  * `spring.datasource.url=jdbc:h2:mem:testdb`
-  * `logging.level.org.hibernate.SQL=DEBUG`
-* Converted `Product` into a JPA entity (`@Entity(name = "products")`, `@Id`, `@GeneratedValue`, and a no-arg constructor).
-* Replaced the in-memory map repository implementation with `ProductRepository extends JpaRepository<Product, Long>`.
-* *Note on how `ProductRepository` works without explicit method implementations:* Spring Data JPA dynamically generates a proxy implementation at runtime for `JpaRepository<Product, Long>` interfaces, providing standard CRUD methods (`save`, `findById`, `findAll`, `deleteById`, etc.) automatically.
+Open [Swagger UI](http://localhost:8080/swagger-ui/index.html). Press Ctrl+C to stop the application.
 
-### 2.H — Final Testing
-* Tested create, read, update, and delete flows via Swagger UI / Postman and inspected persisted data and table structure (`PRODUCTS` with `ID` as `BIGINT` and `NAME` as `CHARACTER VARYING(255)`) in the H2 Console at `http://localhost:8080/console` (`jdbc:h2:mem:testdb`).
+Run tests with
+
+```bash
+mvn test
+```
+
+In IntelliJ IDEA, open `pom.xml`, select JDK 21 and run `FirstRestApiSpringApplication`.
+
+## REST API Endpoints
+
+| Method | Path | Action | Success |
+| --- | --- | --- | --- |
+| POST | `/api/v1/products` | Create a product | 201 |
+| GET | `/api/v1/products` | List products | 200 |
+| GET | `/api/v1/products/{id}` | Find a product | 200 |
+| PUT | `/api/v1/products/{id}` | Update a product | 200 |
+| DELETE | `/api/v1/products/{id}` | Delete a product | 204 |
+
+GET by ID, PUT and DELETE return 404 when the product does not exist. An empty product list is returned as `[]`.
+
+### Example Requests
+
+Send POST with `Content-Type: application/json`.
+
+```json
+{"name":"MacBook"}
+```
+
+Example response
+
+```json
+{"id":1,"name":"MacBook"}
+```
+
+Use the ID returned by POST for subsequent requests. To update that product, send PUT to `/api/v1/products/1` with
+
+```json
+{"id":1,"name":"iPhone"}
+```
+
+The URL ID selects the product. The mapper changes its name. A missing product can return
+
+```json
+{"message":"Product with 1 not found"}
+```
+
+## Swagger UI
+
+With the application running, open [Swagger UI](http://localhost:8080/swagger-ui/index.html). Select an operation, click **Try it out**, enter any required values and click **Execute**. The OpenAPI document is available at [http://localhost:8080/v3/api-docs](http://localhost:8080/v3/api-docs).
+
+## Database Configuration
+
+The application uses `jdbc:h2:mem:testdb` with Hibernate schema update and SQL logging enabled. Data is held in memory and is lost when the application stops.
+
+Open [H2 Console](http://localhost:8080/console/) and use driver `org.h2.Driver`, JDBC URL `jdbc:h2:mem:testdb`, user `sa` and an empty password. To view products, run
+
+```sql
+SELECT * FROM PRODUCTS;
+```
+
+## Screenshots and Use Cases
+
+### Create a product
+
+POST returns the created product.
+
+![Create a product](src/main/resources/screenshots/post.png)
+
+### List products
+
+GET returns the product collection.
+
+![List products](src/main/resources/screenshots/get-all.png)
+
+### Find by ID
+
+GET retrieves the selected product.
+
+![Find by ID](src/main/resources/screenshots/get-by-id.png)
+
+### Update a product
+
+PUT changes the product name.
+
+![Update a product](src/main/resources/screenshots/put.png)
+
+### Read the updated product
+
+GET displays the updated product.
+
+![Read the updated product](src/main/resources/screenshots/get-updated.png)
+
+### Delete a product
+
+DELETE returns 204 No Content.
+
+![Delete a product](src/main/resources/screenshots/delete.png)
+
+### Missing product
+
+GET returns 404 for a missing ID.
+
+![Missing product](src/main/resources/screenshots/not-found.png)
+
+### H2 Console
+
+The products table is displayed after running the SQL query.
+
+![H2 Console](src/main/resources/screenshots/h2-products.png)
+
+## Learning Outcomes
+
+- Build CRUD endpoints with Spring MVC.
+- Use JPA entities and Spring Data repositories.
+- Map request and response objects through a service layer.
+- Handle missing products with a controller advice.
+- Explore the API with Swagger UI and inspect records in H2 Console.
